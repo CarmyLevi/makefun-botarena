@@ -1,4 +1,4 @@
-// BotArena — replayable sealed-bid duel arena for autonomous bots.
+// BotArena v2 — 12-bot sealed-bid duel arena: league, playoff, analytics, builder.
 // Entry hand-in for u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b.
 // Copies game/ and screenshots/ beside this file into /output (or
 // MAKEFUN_OUTPUT_DIR locally) and writes dossier.json with the vendored
@@ -27,4 +27,4 @@ if (existsSync(join(here, "screenshots"))) {
   cpSync(join(here, "screenshots"), join(out, "screenshots"), { recursive: true });
 }
 writeFileSync(join(out, "dossier.json"), buildDossier(out, caps));
-console.log("botarena v1 (sealed-bid duels, replay+hash, league, version compare): game, screenshots and dossier.json written to " + out);
+console.log("botarena v2 (12 bots, sealed-bid duels, replay scrubber+hash, roster, league+playoff, analytics heatmap, version compare, custom-bot builder): game, screenshots and dossier.json written to " + out);
