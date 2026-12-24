@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BotArena — replayable sealed-bid duel arena for autonomous bots</title>
+<title>BotArena — 12-bot sealed-bid duel arena: live duels, replays, league, analytics, bot builder</title>
 <style>
   :root{--bg:#0b0f1a;--panel:#141b2e;--panel2:#1a2340;--ink:#f2f5ff;--mut:#9fb0d8;--line:#2a3760;
     --gold:#ffb020;--teal:#38e1c6;--blue:#7aa2ff;--pink:#ff6b9d;--green:#9be15d;--violet:#b18cff;--red:#ff5d5d}
   *{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--ink);
     font-family:ui-sans-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   body{background:radial-gradient(1100px 520px at 50% -120px,#24356e 0%,var(--bg) 62%)}
-  .wrap{max-width:1280px;margin:0 auto;padding:14px 22px 18px}
-  header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  .logo{font-size:44px;font-weight:900;letter-spacing:.5px;line-height:1}
+  .wrap{max-width:1280px;margin:0 auto;padding:10px 22px 14px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-size:38px;font-weight:900;letter-spacing:.5px;line-height:1}
   .logo b{color:var(--gold)} .logo span{color:var(--teal)}
-  .tag{color:var(--mut);font-size:16px;font-weight:600}
-  nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{color:var(--mut);font-size:15px;font-weight:600}
+  nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
   nav button,.btn{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;
-    padding:9px 16px;font-size:16px;font-weight:800;cursor:pointer}
+    padding:8px 13px;font-size:15px;font-weight:800;cursor:pointer}
   nav button.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
   .btn:hover,nav button:hover{border-color:var(--teal)}
   .btn.primary{background:var(--teal);color:#04231d;border-color:var(--teal)}
-  .rules{margin:12px 0;padding:10px 16px;background:#101830;border:2px solid var(--line);border-radius:14px;
-    font-size:19px;font-weight:800;text-align:center}
+  .rules{margin:9px 0;padding:8px 14px;background:#101830;border:2px solid var(--line);border-radius:14px;
+    font-size:17px;font-weight:800;text-align:center}
   .rules b{color:var(--gold)} .rules i{color:var(--teal);font-style:normal}
   .seedbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}
   .seedbar label{font-weight:800;color:var(--mut)}
@@ -38,7 +38,7 @@
   .seat{font-size:14px;font-weight:900;letter-spacing:2px;color:var(--mut)}
   .botname{font-size:42px;font-weight:900;line-height:1.05}
   .botver{font-size:18px;font-weight:800;color:var(--mut)}
-  .score{font-size:76px;font-weight:900;line-height:1;margin:6px 0}
+  .score{font-size:68px;font-weight:900;line-height:1;margin:4px 0}
   .score small{font-size:20px;color:var(--mut)}
   .caplab{font-weight:800;color:var(--mut);font-size:15px}
   .capbar{height:22px;background:#0a0f20;border:2px solid var(--line);border-radius:11px;overflow:hidden;margin:4px 0 8px}
@@ -48,14 +48,14 @@
   .order{background:linear-gradient(180deg,#1d2a52,#141d38);border:3px solid var(--gold);border-radius:20px;
     padding:16px 18px;text-align:center}
   .order .ono{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--mut)}
-  .order .big{font-size:64px;font-weight:900;line-height:1.05}
+  .order .big{font-size:54px;font-weight:900;line-height:1.05}
   .order .nums{display:flex;justify-content:space-around;margin-top:8px}
   .order .nums div{font-size:17px;font-weight:800;color:var(--mut)}
   .order .nums b{display:block;font-size:40px;color:var(--ink)}
   .verdict{margin-top:12px;font-size:23px;font-weight:900;background:#0a0f20;border-radius:12px;padding:10px}
   .verdict .plus{color:var(--green)}
-  .strip{display:flex;gap:4px;margin:14px 0 6px}
-  .strip div{flex:1;height:34px;border-radius:7px;background:#1a2340;border:2px solid var(--line);
+  .strip{display:flex;gap:4px;margin:10px 0 5px}
+  .strip div{flex:1;height:29px;border-radius:7px;background:#1a2340;border:2px solid var(--line);
     display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--mut)}
   .strip div.cur{outline:3px solid #fff;color:#fff}
   .strip div.wx{background:#4a3503;border-color:var(--gold);color:var(--gold)}
@@ -89,10 +89,49 @@
   .scrollbox{max-height:300px;overflow:auto;border-radius:16px}
   footer{color:var(--mut);font-weight:700;text-align:center;margin-top:14px;font-size:15px}
   /* Replay fits one 1280x800 frame: seed+hash stay huge, duel panels compact. */
-  .compact .score{font-size:52px}.compact .botname{font-size:34px}.compact .order .big{font-size:46px}
-  .compact .order .nums b{font-size:32px}.compact .bot,.compact .order{padding:12px 16px}
-  .compact .verdict{font-size:20px}.compact .why{font-size:21px;padding:11px 16px}
-  @media(max-width:900px){.duel{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.score{font-size:56px}}
+  .compact .score{font-size:46px}.compact .botname{font-size:32px}.compact .order .big{font-size:40px}
+  .compact .order .nums b{font-size:30px}.compact .bot,.compact .order{padding:10px 16px}
+  .compact .verdict{font-size:19px;padding:8px}.compact .why{font-size:20px;padding:10px 16px;margin-top:8px}
+  .compact .replayhead{padding:10px 18px;margin-bottom:9px}.compact .strip{margin:9px 0 4px}
+  .compact .strip div{height:28px}.compact .controls{margin-top:7px}
+  /* v2: roster codex, analytics heatmap, builder, scrubber, standings chips */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 14px;
+    font-size:17px;font-weight:900}
+  .chip b{color:var(--gold)} .chip .rt{color:var(--teal)}
+  .wonbadge{display:inline-block;border-radius:8px;padding:2px 10px;font-size:16px;font-weight:900;
+    background:#0a0f20;border:2px solid var(--line);margin-left:8px;vertical-align:3px}
+  .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .card{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:12px 14px}
+  .card .nm{font-size:26px;font-weight:900;line-height:1.1}
+  .card .sty{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--mut)}
+  .card .rt{font-size:34px;font-weight:900;color:var(--teal);line-height:1.1}
+  .card .bl{color:var(--mut);font-size:14px;font-weight:600;min-height:38px}
+  .card .rec{font-size:16px;font-weight:900}
+  .group{font-size:20px;font-weight:900;margin:14px 0 8px;color:var(--gold)}
+  table.heat td,table.heat th{padding:6px 7px;font-size:15px;text-align:center}
+  table.heat td:first-child,table.heat th:first-child{text-align:left;font-size:15px}
+  .h90{background:#14532d}.h70{background:#1c5c46}.h50{background:#334155}.h30{background:#5b3a1e}.h10{background:#5c1f1f}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:170px;padding:10px 6px 0}
+  .bar{flex:1;text-align:center;font-weight:900}
+  .bar .col{background:linear-gradient(180deg,var(--teal),#0e7c6b);border-radius:8px 8px 0 0;margin:0 auto;width:72%}
+  .bar .lab{color:var(--mut);font-size:15px;margin-top:5px}
+  .bracket{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:center}
+  .match{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:12px 16px;font-size:20px;font-weight:900}
+  .match .sc{float:right;color:var(--gold)}
+  .match.final{border-color:var(--gold);background:#2a2003}
+  input[type=range]{width:100%;height:34px;accent-color:var(--gold);cursor:pointer}
+  .scrub{display:flex;align-items:center;gap:14px;margin-top:8px}
+  .scrub .pos{font-size:20px;font-weight:900;white-space:nowrap}
+  .form{letter-spacing:3px;font-weight:900}.form .W{color:var(--green)}.form .L{color:var(--red)}.form .D{color:var(--mut)}
+  tr.playoff td{background:#12233d}
+  .sliderrow{display:flex;align-items:center;gap:14px;margin:12px 0;font-weight:900;font-size:18px}
+  .sliderrow label{width:270px;color:var(--mut)} .sliderrow output{width:90px;color:var(--gold);font-size:22px}
+  .sliderrow input[type=range]{flex:1}
+  .bigstat{font-size:52px;font-weight:900;line-height:1.05}
+  .tight th,.tight td{padding:5px 12px;font-size:17px}
+  .match{padding:9px 16px;font-size:18px}
+  @media(max-width:900px){.duel{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.score{font-size:56px}.roster{grid-template-columns:1fr 1fr}.bracket{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
