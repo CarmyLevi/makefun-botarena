@@ -1,4 +1,5 @@
-// Duel log: canonical export, import with validation, and the short log hash.
+// Duel log: canonical export, import with validation, short log hash, and
+// replay scrubber helpers (row lookup, momentum, turning point).
 // Same seed + same two bots -> byte-identical log -> identical hash. Always.
 import { runDuel } from "./duel-engine.js";
 import { botById } from "./bots.js";
@@ -68,4 +69,24 @@ export function explainRowForBot(row, botId) {
   if (row.winner === botId) return "WON +" + row.profit + " — " + row.why + ". Your bid " + mine + ", rival " + (theirs ?? "pass") + ".";
   if (row.winner === null) return "NOBODY — " + row.why + ".";
   return "LOST — " + row.why + ". Your bid " + (mine ?? "pass") + ", rival " + theirs + " took +" + row.profit + ".";
+}
+
+// Scrubber: the row revealed at `step` (1..60), clamped; null before order 1.
+export function rowAtStep(duel, step) {
+  if (step <= 0) return null;
+  return duel.rows[Math.min(step, 60) - 1];
+}
+// Orders won by each bot within the first `step` revealed rows.
+export function ordersWonByStep(duel, step) {
+  let x = 0, y = 0, nobody = 0;
+  for (const r of duel.rows.slice(0, Math.max(0, Math.min(step, 60)))) {
+    if (r.winner === duel.botX) x++; else if (r.winner === duel.botY) y++; else nobody++;
+  }
+  return { x, y, nobody };
+}
+// Turning point: the single order with the biggest profit swing in the duel.
+export function turningPoint(duel) {
+  let best = duel.rows[0];
+  for (const r of duel.rows) if (r.profit > best.profit) best = r;
+  return best;
 }

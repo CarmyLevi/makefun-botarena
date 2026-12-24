@@ -1,6 +1,8 @@
-// Leaderboard: round-robin of all built-in bots — each pair, both seat orders.
-// League points 3 per win, 1 per draw; average score per duel shown beside W/D/L.
+// Leaderboard: round-robin of all 12 built-in bots — each pair, both seat orders.
+// League points 3 per win, 1 per draw; average score, Elo rating and recent
+// form shown beside W/D/L. Top 4 advance to the season playoff bracket.
 import { runDuel } from "./duel-engine.js";
+import { computeRatings, recentForm } from "./analytics.js";
 
 // Deterministic league: fixed seed set, every pair plays a full duel (2 playings,
 // seats swapped) in both seat orders. Same inputs -> same table, every load.
@@ -28,10 +30,16 @@ export function runRoundRobinLeague(bots, seeds = LEAGUE_SEEDS) {
       }
     }
   }
+  const ratings = computeRatings(bots, fixtures);
+  const form = recentForm(bots, fixtures);
   const rows = [...table.values()].map((r) => ({
     ...r,
     avgScore: r.played ? r.scoreFor / r.played : 0,
     diff: r.scoreFor - r.scoreAgainst,
+    rating: ratings.get(r.bot.id),
+    form: form.get(r.bot.id),
+    winPct: r.played ? Math.round((r.wins / r.played) * 100) : 0,
   })).sort((a, b) => b.points - a.points || b.diff - a.diff || b.avgScore - a.avgScore || a.bot.id.localeCompare(b.bot.id));
-  return { rows, fixtures, seeds };
+  rows.forEach((r, i) => { r.rank = i + 1; r.playoff = i < 4; });
+  return { rows, fixtures, seeds, champion: rows[0].bot };
 }

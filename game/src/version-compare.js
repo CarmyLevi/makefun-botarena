@@ -1,5 +1,6 @@
 // Version comparison: bot version X vs version Y against the same three opponents
-// on the same seeds — total difference plus every order where the result changed.
+// on the same seeds — total difference, flip summary (gained/lost orders),
+// per-opponent bars, plus every order where the result changed.
 import { runDuel } from "./duel-engine.js";
 
 // Run X and Y through identical fixtures; align rows order-by-order to find flips.
@@ -38,9 +39,16 @@ export function compareBotVersions(botX, botY, opponents, seeds = COMPARE_SEEDS)
     perOpponent.push({ opponent: opp, scoreX: ox, scoreY: oy, diff: oy - ox });
   }
   changedOrders.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  const gained = changedOrders.filter((c) => c.delta > 0);
+  const lost = changedOrders.filter((c) => c.delta < 0);
   return {
     botX, botY, opponents, seeds, perOpponent, changedOrders,
     totalX, totalY, diff: totalY - totalX, winsX, winsY, drawsX, drawsY,
     fixtures: opponents.length * seeds.length,
+    gainedCount: gained.length, lostCount: lost.length,
+    gainedPts: gained.reduce((s, c) => s + c.delta, 0),
+    lostPts: lost.reduce((s, c) => s + c.delta, 0),
+    verdict: totalY > totalX ? "Y is stronger on identical tasks"
+      : totalY < totalX ? "Y is weaker — keep X" : "Dead even on identical tasks",
   };
 }
